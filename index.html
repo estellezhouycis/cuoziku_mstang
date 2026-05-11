@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>词汇闯关大挑战</title>
+<script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Microsoft YaHei',sans-serif;background:linear-gradient(135deg,#667eea,#764ba2);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:20px;}
+h1{color:#fff;font-size:1.9em;margin-bottom:6px;text-align:center;text-shadow:2px 2px 4px rgba(0,0,0,0.3);}
+.sub{color:rgba(255,255,255,0.85);margin-bottom:20px;font-size:.95em;text-align:center;}
+
+/* 登录 */
+#login-screen{background:#fff;border-radius:18px;padding:40px 32px;width:100%;max-width:420px;box-shadow:0 10px 40px rgba(0,0,0,0.2);text-align:center;}
+#login-screen h2{font-size:1.5em;color:#333;margin-bottom:8px;}
+#login-screen p{color:#888;font-size:.9em;margin-bottom:24px;}
+.name-inp{width:100%;padding:13px 16px;border:2px solid #e0e0e0;border-radius:12px;font-size:1.1em;font-family:inherit;outline:none;text-align:center;transition:border-color .2s;margin-bottom:16px;}
+.name-inp:focus{border-color:#667eea;}
+.start-btn{width:100%;padding:13px;background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border:none;border-radius:12px;font-size:1.1em;cursor:pointer;font-family:inherit;}
+.start-btn:hover{opacity:.88;}
+.avatar{font-size:4em;margin-bottom:12px;}
+
+/* 菜单 */
+#main-menu{display:none;flex-direction:column;gap:11px;width:100%;max-width:500px;}
+.player-bar{background:rgba(255,255,255,0.2);border-radius:12px;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;color:#fff;font-size:.9em;margin-bottom:4px;}
+.player-name{font-weight:bold;font-size:1em;}
+.player-stats{font-size:.82em;opacity:.9;}
+.sec-title{color:rgba(255,255,255,0.7);font-size:.8em;letter-spacing:2px;padding:2px 6px;border-left:3px solid rgba(255,255,255,0.5);margin-top:4px;}
+.menu-card{background:#fff;border-radius:14px;padding:14px 18px;cursor:pointer;box-shadow:0 5px 18px rgba(0,0,0,0.13);transition:transform .2s,box-shadow .2s;display:flex;align-items:center;gap:12px;}
+.menu-card:hover{transform:translateY(-3px);box-shadow:0 10px 28px rgba(0,0,0,0.2);}
+.mi{font-size:2em;width:42px;text-align:center;}
+.minfo h3{font-size:1em;color:#333;margin-bottom:2px;}
+.minfo p{font-size:.78em;color:#888;}
+.mbadge{margin-left:auto;border-radius:20px;padding:3px 10px;font-size:.72em;color:#fff;white-space:nowrap;}
+.bg{background:linear-gradient(135deg,#667eea,#764ba2);}
+.gg{background:linear-gradient(135deg,#43a047,#1b5e20);}
+.og{background:linear-gradient(135deg,#fb8c00,#e65100);}
+.rg{background:linear-gradient(135deg,#e53935,#b71c1c);}
+
+/* 游戏容器 */
+.gc{display:none;background:#fff;border-radius:16px;padding:22px;width:100%;max-width:640px;box-shadow:0 10px 40px rgba(0,0,0,0.2);}
+.gh{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;}
+.gtitle{font-size:1.15em;font-weight:bold;color:#444;}
+.sb{display:flex;gap:9px;align-items:center;}
+.si{text-align:center;background:#f5f5f5;border-radius:9px;padding:4px 11px;}
+.si .lb{font-size:.64em;color:#999;}
+.si .vl{font-size:1.05em;font-weight:bold;color:#667eea;}
+.tmr{font-size:.9em;font-weight:bold;color:#667eea;background:#f0f0ff;padding:4px 11px;border-radius:18px;}
+.tmr.warn{color:#f44336;background:#ffebee;animation:pulse .5s infinite alternate;}
+@keyframes pulse{from{opacity:1}to{opacity:.5}}
+.pbar{width:100%;height:6px;background:#eee;border-radius:3px;margin-bottom:18px;overflow:hidden;}
+.pfill{height:100%;background:linear-gradient(90deg,#667eea,#764ba2);border-radius:3px;transition:width .4s;}
+.qlabel{font-size:.85em;color:#999;margin-bottom:9px;text-align:center;}
+.defbox{background:#f8f8ff;border-radius:11px;padding:13px 15px;font-size:.98em;color:#444;line-height:1.8;border-left:4px solid #667eea;margin-bottom:10px;}
+.errbox{background:#fff8f8;border-radius:11px;padding:14px;font-size:1.2em;color:#444;text-align:center;letter-spacing:3px;border-left:4px solid #f44336;margin-bottom:10px;}
+.errc{color:#f44336;font-weight:bold;text-decoration:underline wavy #f44336;}
+.ogrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px;}
+.obtn{padding:12px 8px;border:2px solid #e0e0e0;border-radius:11px;background:#fff;cursor:pointer;font-size:1em;color:#444;transition:all .18s;font-family:inherit;}
+.obtn:hover:not(:disabled){border-color:#667eea;background:#f0f0ff;}
+.obtn.ok{background:#e8f5e9;border-color:#4caf50;color:#2e7d32;}
+.obtn.ng{background:#ffebee;border-color:#f44336;color:#c62828;}
+.obtn:disabled{cursor:default;}
+.fb{text-align:center;padding:9px;border-radius:9px;margin-bottom:12px;font-size:.92em;font-weight:bold;display:none;}
+.fb.ok{background:#e8f5e9;color:#2e7d32;display:block;}
+.fb.ng{background:#ffebee;color:#c62828;display:block;}
+.bgrp{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;}
+.bsec{padding:8px 16px;background:#f0f0f0;color:#555;border:none;border-radius:11px;font-size:.88em;cursor:pointer;font-family:inherit;}
+.bsec:hover{background:#e0e0e0;}
+.bpri{padding:8px 16px;background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border:none;border-radius:11px;font-size:.88em;cursor:pointer;font-family:inherit;}
+
+/* 连连看 */
+.mcont{display:flex;gap:14px;margin:10px 0;}
+.mcol{display:flex;flex-direction:column;gap:7px;flex:1;}
+.mitem{padding:8px 9px;border:2px solid #e0e0e0;border-radius:9px;cursor:pointer;text-align:center;font-size:.9em;transition:all .18s;background:#fff;color:#444;}
+.mitem:hover{border-color:#667eea;background:#f0f0ff;}
+.mitem.sel{border-color:#667eea;background:#667eea;color:#fff;}
+.mitem.mat{border-color:#4caf50;background:#e8f5e9;color:#2e7d32;cursor:default;}
+.mitem.bad{border-color:#f44336;background:#ffebee;animation:shake .3s;}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* 田字格笔顺练习 */
+#stroke-game{display:none;background:#fff;border-radius:16px;padding:22px;width:100%;max-width:680px;box-shadow:0 10px 40px rgba(0,0,0,0.2);}
+.stroke-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;}
+.stroke-title{font-size:1.15em;font-weight:bold;color:#444;}
+.stroke-word-info{text-align:center;margin-bottom:14px;}
+.stroke-word-big{font-size:1.6em;font-weight:bold;color:#333;letter-spacing:6px;margin-bottom:4px;}
+.stroke-py{font-size:.95em;color:#667eea;letter-spacing:2px;margin-bottom:3px;}
+.stroke-def{font-size:.82em;color:#888;line-height:1.5;padding:0 10px;}
+.stroke-word-list{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:14px;}
+.swl-item{padding:6px 14px;border:2px solid #e0e0e0;border-radius:20px;cursor:pointer;font-size:.9em;transition:all .18s;background:#fff;color:#444;}
+.swl-item:hover{border-color:#667eea;background:#f0f0ff;}
+.swl-item.active{border-color:#667eea;background:#667eea;color:#fff;}
+.swl-item.done{border-color:#4caf50;background:#e8f5e9;color:#2e7d32;}
+.stroke-chars-nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:14px;}
+.char-nav-btn{width:44px;height:44px;border:2px solid #e0e0e0;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1.2em;cursor:pointer;background:#fff;transition:all .18s;font-weight:bold;}
+.char-nav-btn:hover{border-color:#667eea;background:#f0f0ff;}
+.char-nav-btn.active{border-color:#667eea;background:#667eea;color:#fff;}
+.char-nav-btn.done{border-color:#4caf50;background:#e8f5e9;color:#2e7d32;}
+.mode-tabs{display:flex;gap:0;margin-bottom:16px;border-radius:10px;overflow:hidden;border:2px solid #667eea;}
+.mode-tab{flex:1;padding:9px;text-align:center;cursor:pointer;font-size:.88em;background:#fff;color:#667eea;transition:all .18s;border:none;font-family:inherit;}
+.mode-tab.active{background:#667eea;color:#fff;}
+.stroke-canvas-area{display:flex;flex-direction:column;align-items:center;gap:10px;}
+.tian-wrap{position:relative;width:220px;height:220px;}
+.tian-grid{position:absolute;top:0;left:0;width:220px;height:220px;pointer-events:none;}
+.hanzi-writer-wrap{position:absolute;top:0;left:0;width:220px;height:220px;}
+.stroke-controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:8px;}
+.sc-btn{padding:9px 18px;border:none;border-radius:10px;font-size:.9em;cursor:pointer;font-family:inherit;transition:opacity .18s;}
+.sc-btn:hover{opacity:.85;}
+.sc-btn.demo{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;}
+.sc-btn.quiz{background:linear-gradient(135deg,#43a047,#2e7d32);color:#fff;}
+.sc-btn.retry{background:linear-gradient(135deg,#fb8c00,#e65100);color:#fff;}
+.sc-btn.skip-btn{background:#f0f0f0;color:#666;}
+.stroke-status{text-align:center;margin-top:8px;font-size:.9em;color:#666;min-height:22px;padding:0 10px;}
+.stroke-status.ok{color:#2e7d32;font-weight:bold;}
+.stroke-status.ng{color:#f44336;font-weight:bold;}
+.stroke-progress{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin-top:8px;}
+.sp-dot{width:10px;height:10px;border-radius:50%;background:#eee;transition:background .3s;}
+.sp-dot.done{background:#4caf50;}
+.sp-dot.cur{background:#667eea;}
+
+/* 结算 */
+#result-screen{display:none;background:#fff;border-radius:16px;padding:34px 24px;width:100%;max-width:480px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,0.2);}
+.remi{font-size:3.8em;margin-bottom:9px;}
+.rtitle{font-size:1.55em;font-weight:bold;color:#333;margin-bottom:5px;}
+.rscore{font-size:2.8em;font-weight:bold;background:linear-gradient(135deg,#667eea,#764ba2);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin:9px 0;}
+.player-result{background:#f0f0ff;border-radius:11px;padding:12px;margin-bottom:14px;font-size:.93em;color:#444;line-height:1.7;}
+.player-result strong{color:#667eea;}
+.rstats{display:flex;justify-content:center;gap:13px;margin:13px 0;flex-wrap:wrap;}
+.sbox{background:#f5f5f5;border-radius:11px;padding:9px 13px;min-width:75px;}
+.sbox .sn{font-size:1.5em;font-weight:bold;color:#667eea;}
+.sbox .sl{font-size:.74em;color:#999;}
+.rcmt{color:#666;margin:9px 0 18px;font-size:.92em;line-height:1.6;}
+.wlist{text-align:left;background:#fff8f8;border-radius:11px;padding:12px;margin:9px 0;max-height:150px;overflow-y:auto;}
+.wlist h4{color:#c62828;margin-bottom:7px;font-size:.88em;}
+.witem{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #ffe0e0;font-size:.84em;color:#555;}
+.witem:last-child{border-bottom:none;}
+
+/* 词库 */
+#wordlist-screen{display:none;background:#fff;border-radius:16px;padding:20px;width:100%;max-width:660px;box-shadow:0 10px 40px rgba(0,0,0,0.2);}
+.wlhdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.wlsrch{width:100%;padding:8px 13px;border:2px solid #e0e0e0;border-radius:11px;font-size:.97em;font-family:inherit;outline:none;margin-bottom:10px;}
+.wlsrch:focus{border-color:#667eea;}
+.wlgrid{display:flex;flex-wrap:wrap;gap:7px;max-height:390px;overflow-y:auto;padding:2px;}
+.wchip{background:linear-gradient(135deg,#f0f0ff,#e8e8ff);border:1.5px solid #c5c5ff;border-radius:18px;padding:5px 13px;font-size:.9em;color:#444;cursor:pointer;transition:all .18s;}
+.wchip:hover{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border-color:transparent;}
+
+/* 弹窗 */
+.movl{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;align-items:center;justify-content:center;padding:20px;}
+.movl.show{display:flex;}
+.mbox{background:#fff;border-radius:16px;padding:24px 20px;max-width:440px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.28);animation:popIn .22s ease;max-height:86vh;overflow-y:auto;}
+@keyframes popIn{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+.mword{font-size:1.9em;font-weight:bold;color:#333;letter-spacing:5px;margin-bottom:3px;text-align:center;}
+.mpy{font-size:.95em;color:#667eea;text-align:center;margin-bottom:14px;letter-spacing:2px;}
+.msec{margin-bottom:12px;}
+.mstitle{font-size:.74em;color:#aaa;font-weight:bold;letter-spacing:1px;margin-bottom:5px;display:flex;align-items:center;gap:5px;}
+.mstitle::after{content:'';flex:1;height:1px;background:#eee;}
+.mmean{font-size:.93em;color:#444;line-height:1.8;background:#f8f8ff;border-radius:9px;padding:10px 12px;}
+.mexam{font-size:.9em;color:#555;line-height:1.8;background:#fffbf0;border-radius:9px;padding:10px 12px;border-left:3px solid #ffc107;}
+.mexam .hl{color:#667eea;font-weight:bold;}
+.mclose{width:100%;padding:9px;margin-top:5px;background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border:none;border-radius:11px;font-size:.93em;cursor:pointer;font-family:inherit;}
+
+/* 星星 */
+.stars{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:999;}
+.star{position:absolute;font-size:1.3em;animation:flyUp 1s ease-out forwards;}
+@keyframes flyUp{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-100px) scale(1.4)}}
+
+@media(max-width:480px){
+  h1{font-size:1.45em;}
+  .gc,.gc{padding:14px 11px;}
+  .ogrid{grid-template-columns:1fr;}
+  .mcont{flex-direction:column;}
+  .tian-wrap,.tian-grid,.hanzi-writer-wrap{width:180px;height:180px;}
+}
+</style>
+</head>
+<body>
+<h1>📚 词汇闯关大挑战</h1>
+<p class="sub" id="top-sub">请先输入你的名字开始练习</p>
+
+<!-- 登录 -->
+<div id="login-screen">
+  <div class="avatar">🎓</div>
+  <h2>欢迎来到词汇练习</h2>
+  <p>请输入你的名字，开始今天的学习吧！</p>
+  <input class="name-inp" id="name-inp" placeholder="请输入你的名字…" maxlength="10" autocomplete="off">
+  <button class="start-btn" onclick="doLogin()">开始学习 →</button>
+</div>
+
+<!-- 主菜单 -->
+<div id="main-menu">
+  <div class="player-bar">
+    <span class="player-name" id="player-name-show">👤 同学</span>
+    <span class="player-stats" id="player-stats-show">今日练习：0题 | 正确率：—</span>
+  </div>
+  <div class="sec-title">▎ 理解练习</div>
+  <div class="menu-card" onclick="startGame('meaning')">
+    <div class="mi">💡</div>
+    <div class="minfo"><h3>词义选择</h3><p>读释义，选出对应的正确词语</p></div>
+    <div class="mbadge bg">理解</div>
+  </div>
+  <div class="menu-card" onclick="startGame('matching')">
+    <div class="mi">🔗</div>
+    <div class="minfo"><h3>词语连连看</h3><p>将打乱的词语前后两半连接起来</p></div>
+    <div class="mbadge bg">配对</div>
+  </div>
+  <div class="sec-title">▎ 书写练习</div>
+  <div class="menu-card" onclick="startGame('errorcorrect')">
+    <div class="mi">🔍</div>
+    <div class="minfo"><h3>找错别字</h3><p>找出词语中写错的字，选出正确写法</p></div>
+    <div class="mbadge og">纠错</div>
+  </div>
+  <div class="menu-card" onclick="startStrokeGame()">
+    <div class="mi">🖊️</div>
+    <div class="minfo"><h3>田字格笔顺练习</h3><p>在田字格中按正确笔顺书写汉字</p></div>
+    <div class="mbadge rg">书写</div>
+  </div>
+  <div class="menu-card" onclick="showWordList()">
+    <div class="mi">🗂️</div>
+    <div class="minfo"><h3>浏览词库</h3><p>点击词语查看拼音、释义与例句</p></div>
+    <div class="mbadge bg">复习</div>
+  </div>
+</div>
+
+<!-- 词义选择 -->
+<div class="gc" id="meaning-game">
+  <div class="gh">
+    <div class="gtitle">💡 词义选择</div>
+    <div class="sb">
+      <div class="si"><div class="lb">得分</div><div class="vl" id="mg-score">0</div></div>
+      <div class="si"><div class="lb">进度</div><div class="vl" id="mg-prog">0/10</div></div>
+      <div class="tmr" id="mg-tmr">⏱ 20</div>
+    </div>
+  </div>
+  <div class="pbar"><div class="pfill" id="mg-bar" style="width:0%"></div></div>
+  <div class="qlabel">📖 读下面的释义，选出对应的词语：</div>
+  <div class="defbox" id="mg-def"></div>
+  <div class="ogrid"  id="mg-opts"></div>
+  <div class="fb"     id="mg-fb"></div>
+  <div class="bgrp">
+    <button class="bsec" onclick="backToMenu()">返回菜单</button>
+    <button class="bpri" id="mg-next" onclick="nextMeaning()" style="display:none">下一题 →</button>
+  </div>
+</div>
+
+<!-- 找错别字 -->
+<div class="gc" id="errorcorrect-game">
+  <div class="gh">
+    <div class="gtitle">🔍 找错别字</div>
+    <div class="sb">
+      <div class="si"><div class="lb">得分</div><div class="vl" id="ec-score">0</div></div>
+      <div class="si"><div class="lb">进度</div><div class="vl" id="ec-prog">0/10</div></div>
+      <div class="tmr" id="ec-tmr">⏱ 20</div>
+    </div>
+  </div>
+  <div class="pbar"><div class="pfill" id="ec-bar" style="width:0%"></div></div>
+  <div class="qlabel">🔍 下面词语中有一个字写错了（红色），选出正确的写法：</div>
+  <div class="errbox" id="ec-word"></div>
+  <div class="ogrid"  id="ec-opts"></div>
+  <div class="fb"     id="ec-fb"></div>
+  <div class="bgrp">
+    <button class="bsec" onclick="backToMenu()">返回菜单</button>
+    <button class="bpri" id="ec-next" onclick="nextEc()" style="display:none">下一题 →</button>
+  </div>
+</div>
+
+<!-- 连连看 -->
+<div class="gc" id="matching-game">
+  <div class="gh">
+    <div class="gtitle">🔗 词语连连看</div>
+    <div class="sb">
+      <div class="si"><div class="lb">得分</div><div class="vl" id="mm-score">0</div></div>
+      <div class="si"><div class="lb">剩余</div><div class="vl" id="mm-remain">8</div></div>
+      <div class="tmr" id="mm-tmr">⏱ 60</div>
+    </div>
+  </div>
+  <div class="pbar"><div class="pfill" id="mm-bar" style="width:0%"></div></div>
+  <div class="qlabel">点击左边词语前半部分，再点击右边对应的后半部分，完成配对！</div>
+  <div class="mcont">
+    <div class="mcol" id="mm-left"></div>
+    <div class="mcol" id="mm-right"></div>
+  </div>
+  <div class="fb" id="mm-fb"></div>
+  <div class="bgrp">
+    <button class="bsec" onclick="backToMenu()">返回菜单</button>
+  </div>
+</div>
+
+<!-- 田字格笔顺练习 -->
+<div id="stroke-game">
+  <div class="stroke-header">
+    <div class="stroke-title">🖊️ 田字格笔顺练习</div>
+    <div class="sb">
+      <div class="si"><div class="lb">已完成</div><div class="vl" id="sk-done">0</div></div>
+      <div class="si"><div class="lb">总字数</div><div class="vl" id="sk-total">0</div></div>
+    </div>
+  </div>
+  <div class="pbar"><div class="pfill" id="sk-bar" style="width:0%"></div></div>
+
+  <div class="mode-tabs">
+    <button class="mode-tab active" id="tab-demo" onclick="switchMode('demo')">👀 观看笔顺</button>
+    <button class="mode-tab"        id="tab-quiz" onclick="switchMode('quiz')">✍️ 跟写练习</button>
+  </div>
+
+  <div class="qlabel">选择要练习的词语：</div>
+  <div class="stroke-word-list" id="sk-word-list"></div>
+
+  <div class="stroke-word-info">
+    <div class="stroke-word-big" id="sk-word-big"></div>
+    <div class="stroke-py"       id="sk-py"></div>
+    <div class="stroke-def"      id="sk-def"></div>
+  </div>
+
+  <div class="stroke-chars-nav" id="sk-chars-nav"></div>
+
+  <div class="stroke-canvas-area">
+    <div class="tian-wrap">
+      <svg class="tian-grid" viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
+        <rect x="1" y="1" width="218" height="218" fill="none" stroke="#d0d0d0" stroke-width="2"/>
+        <line x1="110" y1="1"   x2="110" y2="219" stroke="#d0d0d0" stroke-width="1" stroke-dasharray="6,4"/>
+        <line x1="1"   y1="110" x2="219" y2="110" stroke="#d0d0d0" stroke-width="1" stroke-dasharray="6,4"/>
+        <line x1="1"   y1="1"   x2="219" y2="219" stroke="#f0f0f0" stroke-width="1" stroke-dasharray="4,6"/>
+        <line x1="219" y1="1"   x2="1"   y2="219" stroke="#f0f0f0" stroke-width="1" stroke-dasharray="4,6"/>
+      </svg>
+      <div class="hanzi-writer-wrap" id="hanzi-writer-target"></div>
+    </div>
+
+    <div class="stroke-progress" id="sk-stroke-dots"></div>
+    <div class="stroke-status"   id="sk-status">请选择一个词语开始练习</div>
+
+    <div class="stroke-controls">
+      <button class="sc-btn demo"     onclick="animateChar()">▶ 演示笔顺</button>
+      <button class="sc-btn quiz"     onclick="startQuizMode()">✍️ 开始跟写</button>
+      <button class="sc-btn retry"    onclick="retryChar()">↺ 重新练习</button>
+      <button class="sc-btn skip-btn" onclick="skipChar()">跳过 »</button>
+    </div>
+  </div>
+
+  <div class="bgrp" style="margin-top:16px;">
+    <button class="bsec" onclick="backToMenu()">返回菜单</button>
+    <button class="bpri" id="sk-next-char" onclick="nextStrokeChar()" style="display:none">下一个字 →</button>
+    <button class="bpri" id="sk-next-word" onclick="nextStrokeWord()" style="display:none">下一个词 →</button>
+  </div>
+</div>
+
+<!-- 词库 -->
+<div id="wordlist-screen">
+  <div class="wlhdr">
+    <h2 style="color:#444;font-size:1.2em;">🗂️ 词语词库</h2>
+    <button class="bsec" onclick="backToMenu()">← 返回</button>
+  </div>
+  <input class="wlsrch" id="wl-srch" placeholder="🔍 搜索词语…" oninput="filterWL()">
+  <p style="color:#aaa;margin-bottom:9px;font-size:.83em;">共 <span id="wl-cnt"></span> 个词语，点击查看详情</p>
+  <div class="wlgrid" id="wl-grid"></div>
+</div>
+
+<!-- 结算 -->
+<div id="result-screen">
+  <div class="remi"   id="r-emoji">🎉</div>
+  <div class="rtitle" id="r-title">完成！</div>
+  <div class="rscore" id="r-score">0分</div>
+  <div class="player-result" id="r-player"></div>
+  <div class="rstats">
+    <div class="sbox"><div class="sn" id="r-ok">0</div><div class="sl">答对</div></div>
+    <div class="sbox"><div class="sn" id="r-ng">0</div><div class="sl">答错</div></div>
+    <div class="sbox"><div class="sn" id="r-acc">0%</div><div class="sl">正确率</div></div>
+    <div class="sbox"><div class="sn" id="r-time">0s</div><div class="sl">用时</div></div>
+  </div>
+  <div class="rcmt" id="r-cmt"></div>
+  <div id="r-wlist" style="display:none">
+    <div class="wlist">
+      <h4>❌ 需要加强的词语：</h4>
+      <div id="r-wbody"></div>
+    </div>
+  </div>
+  <div class="bgrp" style="margin-top:14px;">
+    <button class="bsec" onclick="backToMenu()">返回菜单</button>
+    <button class="bpri" onclick="retryGame()">再来一次 🔄</button>
+  </div>
+</div>
+
+<!-- 词语详情弹窗 -->
+<div class="movl" id="word-modal" onclick="modalBg(event)">
+  <div class="mbox">
+    <div class="mword" id="m-word"></div>
+    <div class="mpy"   id="m-py"></div>
+    <div class="msec"><div class="mstitle">📝 释义</div><div class="mmean" id="m-mean"></div></div>
+    <div class="msec"><div class="mstitle">✏️ 例句</div><div class="mexam" id="m-exam"></div></div>
+    <button class="mclose" onclick="closeModal()">关闭</button>
+  </div>
+</div>
+
+<div class="stars" id="stars"></div>
+
+<script>
+// ── 词库数据 ──────────────────────────────────────────────
+var WD = {
+  "亲戚":{py:"qīn qi",def:"跟自己家庭有婚姻关系或血统关系的家庭或其成员。",ex:"每逢春节，我们都会去<b class='hl'>亲戚</b>家拜年。"},
+  "蔑视":{py:"miè shì",def:"轻视，小看，不放在眼里。",ex:"他用<b class='hl'>蔑视</b>的眼神看着对手，毫不畏惧。"},
+  "假寐":{py:"jiǎ mèi",def:"假装睡觉，闭目养神。",ex:"老人靠在椅子上<b class='hl'>假寐</b>，其实耳朵一直竖着听动静。"},
+  "陡峭":{py:"dǒu qiào",def:"山势等坡度很大，近于垂直。",ex:"登山队员小心翼翼地攀爬着<b class='hl'>陡峭</b>的山壁。"},
+  "卑鄙":{py:"bēi bǐ",def:"语言或行为恶劣，不道德。",ex:"他用<b class='hl'>卑鄙</b>的手段陷害同事，最终受到了惩罚。"},
+  "覆盖":{py:"fù gài",def:"遮盖，铺盖在上面。",ex:"大雪<b class='hl'>覆盖</b>了整个山村，银装素裹，美不胜收。"},
+  "耻辱":{py:"chǐ rǔ",def:"声誉上所受的损害；可耻的事情。",ex:"失信于人是一种<b class='hl'>耻辱</b>，我们要做诚实守信的人。"},
+  "鉴赏":{py:"jiàn shǎng",def:"对文物、艺术品等的鉴定和欣赏。",ex:"他对古典诗词有很深的<b class='hl'>鉴赏</b>能力。"},
+  "描摹":{py:"miáo mó",def:"用语言文字或绘画把事物的形象表现出来。",ex:"作者用细腻的笔触<b class='hl'>描摹</b>出江南水乡的秀美风光。"},
+  "蕴含":{py:"yùn hán",def:"包含在内，蕴藏着。",ex:"这首诗<b class='hl'>蕴含</b>着诗人对故乡深深的思念之情。"},
+  "辫子":{py:"biàn zi",def:"把头发分股交叉编成的条状物。",ex:"小女孩梳着两条整齐的<b class='hl'>辫子</b>，活泼可爱。"},
+  "捕捞":{py:"bǔ lāo",def:"在水中捕鱼虾等水产品。",ex:"渔民们清晨出海，傍晚满载而归，<b class='hl'>捕捞</b>了许多鱼虾。"},
+  "融化":{py:"róng huà",def:"固体受热变成液体；也指消除隔阂、矛盾等。",ex:"春天来了，河面上的冰雪慢慢<b class='hl'>融化</b>，流水潺潺。"},
+  "确凿":{py:"què záo",def:"真实可靠，不容置疑。",ex:"警方掌握了<b class='hl'>确凿</b>的证据，案件很快得以侦破。"},
+  "联想":{py:"lián xiǎng",def:"由某事物想到与之有关的其他事物。",ex:"看到大海，他<b class='hl'>联想</b>到了童年在海边玩耍的快乐时光。"},
+  "逡巡":{py:"qūn xún",def:"因为有所顾虑而徘徊不前，欲进又退。",ex:"他在门口<b class='hl'>逡巡</b>了许久，终究没有鼓起勇气敲门。"},
+  "惊骇":{py:"jīng hài",def:"惊慌害怕，受到极大的惊吓。",ex:"突如其来的爆炸声让在场的人们<b class='hl'>惊骇</b>不已。"},
+  "恳求":{py:"kěn qiú",def:"诚恳地请求，态度真诚而迫切。",ex:"孩子<b class='hl'>恳求</b>父母让他参加这次夏令营活动。"},
+  "警惕":{py:"jǐng tì",def:"对可能发生的危险或错误保持高度注意。",ex:"我们要时刻<b class='hl'>警惕</b>网络诈骗，保护好个人信息。"},
+  "精致":{py:"jīng zhì",def:"精巧细致，做工考究。",ex:"橱窗里摆放着一件<b class='hl'>精致</b>的瓷器，令人爱不释手。"},
+  "勉强":{py:"miǎn qiǎng",def:"能力不足而尽力去做；不情愿地做某事。",ex:"他虽然身体不适，还是<b class='hl'>勉强</b>撑着完成了演讲。"},
+  "崛起":{py:"jué qǐ",def:"山峰等高耸突起；人或事物兴起，迅速发展壮大。",ex:"近年来，一批新兴科技企业迅速<b class='hl'>崛起</b>，改变了行业格局。"},
+  "蔓延":{py:"màn yán",def:"植物向四周延伸生长；事物向周围扩展蔓延。",ex:"山火借助大风迅速<b class='hl'>蔓延</b>，消防员紧急出动扑救。"},
+  "目瞪口呆":{py:"mù dèng kǒu dāi",def:"眼睛直盯着，嘴巴说不出话，形容因吃惊或害怕而发愣的样子。",ex:"听到这个消息，他<b class='hl'>目瞪口呆</b>，半天没有回过神来。"},
+  "敏捷":{py:"mǐn jié",def:"动作、思维等迅速而灵活。",ex:"猎豹动作<b class='hl'>敏捷</b>，是陆地上奔跑速度最快的动物。"},
+  "难堪":{py:"nán kān",def:"不好意思，感到羞愧；难以忍受。",ex:"他在众人面前出了丑，感到十分<b class='hl'>难堪</b>。"},
+  "弥补":{py:"mí bǔ",def:"把不足的地方填补起来，补救缺陷或过失。",ex:"他努力工作，希望能<b class='hl'>弥补</b>之前犯下的错误。"},
+  "狼狈":{py:"láng bèi",def:"形容困苦或受窘的样子。",ex:"大雨突然降临，没带伞的他被淋得<b class='hl'>狼狈</b>不堪。"},
+  "旁若无人":{py:"páng ruò wú rén",def:"身旁好像没有人一样，形容态度傲慢或举止自然、毫不拘束。",ex:"他在图书馆里<b class='hl'>旁若无人</b>地大声打电话，引来众人侧目。"},
+  "犹豫不定":{py:"yóu yù bù dìng",def:"拿不定主意，迟疑不决。",ex:"面对两个同样诱人的选择，她<b class='hl'>犹豫不定</b>，久久无法做出决定。"},
+  "决策":{py:"jué cè",def:"决定策略或办法；所做出的决定。",ex:"领导层经过反复讨论，做出了这项重要的<b class='hl'>决策</b>。"},
+  "克制":{py:"kè zhì",def:"抑制自己的情绪或欲望。",ex:"面对挑衅，他努力<b class='hl'>克制</b>自己的愤怒，保持冷静。"},
+  "疑惑":{py:"yí huò",def:"心里不明白，感到困惑。",ex:"他脸上露出<b class='hl'>疑惑</b>的神情，不明白老师为什么这样说。"},
+  "欣赏":{py:"xīn shǎng",def:"享受美好的事物，领略其中的趣味；认为好，喜欢。",ex:"他站在山顶，<b class='hl'>欣赏</b>着日出时壮丽的景色。"},
+  "宽阔":{py:"kuān kuò",def:"面积或空间宽广，不狭窄。",ex:"站在<b class='hl'>宽阔</b>的草原上，让人心旷神怡。"},
+  "善良":{py:"shàn liáng",def:"心地好，纯洁厚道，没有恶意。",ex:"她是一个<b class='hl'>善良</b>的人，总是乐于帮助有困难的人。"},
+  "熟悉":{py:"shú xī",def:"知道得很清楚，了解得很深。",ex:"他对这条街道非常<b class='hl'>熟悉</b>，闭着眼睛都能找到路。"},
+  "主旨":{py:"zhǔ zhǐ",def:"主要的意义、用意或目的；中心思想。",ex:"这篇文章的<b class='hl'>主旨</b>是呼吁人们保护环境，爱护地球。"},
+  "策略":{py:"cè lüè",def:"根据形势发展而制定的行动方针和斗争方式。",ex:"面对激烈的市场竞争，公司制定了新的发展<b class='hl'>策略</b>。"},
+  "渺小":{py:"miǎo xiǎo",def:"微小，不重要，多指人在宇宙中的地位。",ex:"站在浩瀚的星空下，人类显得如此<b class='hl'>渺小</b>。"},
+  "蕴藏":{py:"yùn cáng",def:"蓄积深藏，还没有被发现或利用。",ex:"这片土地下面<b class='hl'>蕴藏</b>着丰富的矿产资源。"},
+  "皱纹":{py:"zhòu wén",def:"皮肤或物体表面因收缩或折叠而形成的纹路。",ex:"奶奶脸上的<b class='hl'>皱纹</b>记录着她走过的岁月和经历的风霜。"},
+  "犀利":{py:"xī lì",def:"武器、言语等锋利，尖锐，有穿透力。",ex:"他的目光<b class='hl'>犀利</b>，一眼就看穿了对方的意图。"},
+  "真挚":{py:"zhēn zhì",def:"感情真诚恳切，没有虚假。",ex:"他用<b class='hl'>真挚</b>的情感写下了这封信，字字句句都发自内心。"},
+  "针灸":{py:"zhēn jiǔ",def:"中医治疗方法，用针刺穴位和艾灸来治病。",ex:"中医<b class='hl'>针灸</b>疗法历史悠久，对许多慢性病有显著疗效。"},
+  "踌躇":{py:"chóu chú",def:"犹豫，拿不定主意；得意的样子。",ex:"他在十字路口<b class='hl'>踌躇</b>了很久，不知道该走哪条路。"},
+  "闲暇":{py:"xián xiá",def:"空闲的时间，没有事情要做的时候。",ex:"<b class='hl'>闲暇</b>时，她喜欢读书、听音乐，享受宁静的生活。"},
+  "点缀":{py:"diǎn zhuì",def:"加以衬托或装饰，使原有事物更加美好。",ex:"蓝天上几朵白云<b class='hl'>点缀</b>其间，景色格外迷人。"},
+  "侮辱":{py:"wǔ rǔ",def:"使对方人格或名誉受到损害，蒙受耻辱。",ex:"任何人都不应该<b class='hl'>侮辱</b>他人，每个人都应该受到尊重。"},
+  "萌生":{py:"méng shēng",def:"念头、感情等开始产生，萌发。",ex:"看到这片美丽的土地，他心中<b class='hl'>萌生</b>了在此定居的念头。"},
+  "饥肠辘辘":{py:"jī cháng lù lù",def:"肚子饿得咕咕直叫，形容非常饥饿。",ex:"他忙了一整天，到了晚上已经<b class='hl'>饥肠辘辘</b>，迫不及待地想吃饭。"},
+  "忽视":{py:"hū shì",def:"不注意，不重视，疏忽。",ex:"我们不能<b class='hl'>忽视</b>细节，往往细节决定成败。"},
+  "迷惑":{py:"mí huò",def:"辨不清是非，摸不着头脑；使人迷乱。",ex:"敌人的假情报让他们<b class='hl'>迷惑</b>了一段时间，走了不少弯路。"},
+  "塑造":{py:"sù zào",def:"用泥土等材料制作人物形象；比喻通过描写、教育等方式培养人。",ex:"这部小说成功地<b class='hl'>塑造</b>了一个有血有肉的英雄形象。"},
+  "弘扬":{py:"hóng yáng",def:"发扬光大，使广泛传播。",ex:"我们要<b class='hl'>弘扬</b>中华民族的优秀传统文化，让其在新时代焕发光彩。"},
+  "深邃":{py:"shēn suì",def:"深远，幽深；思想、学问等深刻，精深。",ex:"老教授的眼神<b class='hl'>深邃</b>而睿智，仿佛能看透一切。"},
+  "和蔼":{py:"hé ǎi",def:"态度温和，容易接近，让人感到亲切。",ex:"老师<b class='hl'>和蔼</b>可亲，同学们都很喜欢她。"},
+  "秘诀":{py:"mì jué",def:"不公开的、能解决问题的有效方法或窍门。",ex:"他学习成绩优秀的<b class='hl'>秘诀</b>就是坚持每天预习和复习。"},
+  "虚弱":{py:"xū ruò",def:"身体不强壮，缺乏力气；力量薄弱。",ex:"大病初愈，他身体还很<b class='hl'>虚弱</b>，需要好好休养。"},
+  "擦拭":{py:"cā shì",def:"用布等物摩擦，使干净或光亮。",ex:"他仔细地<b class='hl'>擦拭</b>着眼镜，直到镜片变得一尘不染。"},
+  "愚蠢":{py:"yú chǔn",def:"头脑迟钝，不聪明，缺乏判断力。",ex:"他后悔自己当初做了那么<b class='hl'>愚蠢</b>的决定，白白错失了机会。"},
+  "聪明":{py:"cōng míng",def:"智力发达，记忆和理解能力强。",ex:"这个孩子非常<b class='hl'>聪明</b>，一点就通，学什么都很快。"},
+  "寻觅":{py:"xún mì",def:"寻找，搜寻，多用于书面语。",ex:"他在茫茫人海中<b class='hl'>寻觅</b>着那个熟悉的身影。"},
+  "钻研":{py:"zuān yán",def:"深入研究，认真探索。",ex:"他几十年如一日地<b class='hl'>钻研</b>古典文学，成为了这一领域的权威专家。"},
+  "柔软":{py:"róu ruǎn",def:"软而不硬，容易弯曲变形；性格温柔，不强硬。",ex:"这块布料摸起来非常<b class='hl'>柔软</b>，适合做婴儿的衣物。"},
+  "抵抗":{py:"dǐ kàng",def:"用力量阻止对方的进攻或侵害；对抗，反抗。",ex:"战士们英勇地<b class='hl'>抵抗</b>敌人的进攻，保卫了家园。"},
+  "临危不惧":{py:"lín wēi bù jù",def:"面临危险，毫不畏惧，形容勇敢无畏。",ex:"消防员<b class='hl'>临危不惧</b>，冲入火场救出了被困的群众。"},
+  "小心翼翼":{py:"xiǎo xīn yì yì",def:"形容举动十分谨慎，丝毫不敢疏忽。",ex:"她<b class='hl'>小心翼翼</b>地捧着那只珍贵的瓷碗，生怕一不小心摔碎了。"},
+  "矛盾":{py:"máo dùn",def:"事物内部或事物之间的对立和统一关系；言行不一致，互相抵触。",ex:"他内心充满了<b class='hl'>矛盾</b>，一方面想去，另一方面又不想去。"},
+  "蜷缩":{py:"quán suō",def:"身体弯曲蜷起，缩成一团。",ex:"寒冷的冬夜，小猫<b class='hl'>蜷缩</b>在角落里，把自己缩成一个小球。"},
+  "嫉妒":{py:"jí dù",def:"因别人比自己好而产生的怨恨心理。",ex:"我们不应该<b class='hl'>嫉妒</b>他人的成功，而应该以此为动力，激励自己进步。"},
+  "狡猾":{py:"jiǎo huá",def:"诡计多端，不诚实，善于耍手段欺骗人。",ex:"这只狐狸非常<b class='hl'>狡猾</b>，总是能想出各种办法逃脱猎人的追捕。"},
+  "祈祷":{py:"qí dǎo",def:"向神灵祷告，请求保佑；真诚地希望。",ex:"她双手合十，虔诚地<b class='hl'>祈祷</b>，希望家人平安健康。"},
+  "惩罚":{py:"chéng fá",def:"严厉处罚，使犯错者受到应有的处分。",ex:"对于违反规定的行为，必须给予相应的<b class='hl'>惩罚</b>，以儆效尤。"},
+  "逮捕":{py:"dài bǔ",def:"依法捉拿犯罪嫌疑人。",ex:"警方经过长时间的侦查，终于将犯罪嫌疑人<b class='hl'>逮捕</b>归案。"},
+  "道歉":{py:"dào qiàn",def:"承认错误，表示歉意，请求对方原谅。",ex:"他意识到自己说错了话，立刻向对方真诚地<b class='hl'>道歉</b>。"},
+  "反驳":{py:"fǎn bó",def:"提出反对意见，说明对方的论点或意见是错误的。",ex:"他用充分的事实和数据<b class='hl'>反驳</b>了对方的错误观点。"},
+  "原形毕露":{py:"yuán xíng bì lù",def:"本来的面目完全暴露出来，多指坏人的真实面目被揭穿。",ex:"经过调查，骗子的<b class='hl'>原形毕露</b>，他的谎言再也无法掩盖。"},
+  "爱不释手":{py:"ài bù shì shǒu",def:"喜爱得舍不得放手，形容对某物非常喜爱。",ex:"他一拿到这本书就<b class='hl'>爱不释手</b>，一口气读完了整本书。"},
+  "唉声叹气":{py:"āi shēng tàn qì",def:"因伤感、烦闷或痛苦而发出叹息声，形容忧愁苦闷的样子。",ex:"他整天<b class='hl'>唉声叹气</b>，愁眉不展，不知道遇到了什么烦心事。"},
+  "安然无恙":{py:"ān rán wú yàng",def:"平安无事，没有受到任何伤害或损失。",ex:"经历了这场大地震，他<b class='hl'>安然无恙</b>地走出了废墟，让家人松了一口气。"},
+  "凶猛":{py:"xiōng měng",def:"动物、力量等凶狠猛烈，强大而有攻击性。",ex:"狮子是草原上最<b class='hl'>凶猛</b>的动物之一，被称为草原之王。"},
+  "愧疚":{py:"kuì jiù",def:"因为做了不好的事而感到惭愧和内疚。",ex:"他因为没能陪伴父母而感到深深的<b class='hl'>愧疚</b>，决定抽时间多回家看看。"},
+  "支撑":{py:"zhī chēng",def:"顶住，撑住，使不倒塌；维持，支持。",ex:"这根柱子<b class='hl'>支撑</b>着整栋建筑，是最重要的承重结构。"},
+  "笨拙":{py:"bèn zhuō",def:"不聪明，不灵巧，动作迟缓，缺乏技巧。",ex:"刚学骑自行车时，他动作<b class='hl'>笨拙</b>，摔了好几次才慢慢掌握平衡。"},
+  "鄙视":{py:"bǐ shì",def:"轻视，看不起，认为不值得重视。",ex:"我们不应该<b class='hl'>鄙视</b>任何一种职业，每一份工作都有其价值。"},
+  "挨家挨户":{py:"āi jiā āi hù",def:"一家一户地，挨个儿，不漏掉任何一家。",ex:"志愿者们<b class='hl'>挨家挨户</b>地走访，向居民宣传垃圾分类的知识。"},
+  "倾斜":{py:"qīng xié",def:"歪斜，不垂直，不水平；比喻偏向某一方。",ex:"地震后，这栋楼明显向一侧<b class='hl'>倾斜</b>，存在安全隐患。"},
+  "排斥":{py:"pái chì",def:"使别的人或事物离开自己这方面，不相容；拒绝接受。",ex:"同学之间应该互相包容，不要<b class='hl'>排斥</b>和孤立他人。"},
+  "实则":{py:"shí zé",def:"实际上，其实，表示转折，说明真实情况。",ex:"他表面上很平静，<b class='hl'>实则</b>内心早已波涛汹涌，十分紧张。"}
+};
+
+// 错别字题库
+var EC = [
+  {wrong:"蔑示",wi:1,correct:"蔑视",rc:"视",opts:["示","视","是","识"]},
+  {wrong:"假昧",wi:1,correct:"假寐",rc:"寐",opts:["昧","寐","味","媚"]},
+  {wrong:"陡俏",wi:1,correct:"陡峭",rc:"峭",opts:["俏","峭","悄","鞘"]},
+  {wrong:"耻齿",wi:0,correct:"耻辱",rc:"耻",opts:["齿","耻","尺","侈"]},
+  {wrong:"描模",wi:1,correct:"描摹",rc:"摹",opts:["模","摹","膜","漠"]},
+  {wrong:"韵含",wi:0,correct:"蕴含",rc:"蕴",opts:["韵","蕴","运","晕"]},
+  {wrong:"辩子",wi:0,correct:"辫子",rc:"辫",opts:["辩","辫","辨","变"]},
+  {wrong:"确皂",wi:1,correct:"确凿",rc:"凿",opts:["皂","凿","造","燥"]},
+  {wrong:"俊巡",wi:0,correct:"逡巡",rc:"逡",opts:["俊","逡","峻","竣"]},
+  {wrong:"惊骸",wi:1,correct:"惊骇",rc:"骇",opts:["骸","骇","该","孩"]},
+  {wrong:"恳球",wi:1,correct:"恳求",rc:"求",opts:["球","求","裘","逑"]},
+  {wrong:"精至",wi:1,correct:"精致",rc:"致",opts:["至","致","志","制"]},
+  {wrong:"漫延",wi:0,correct:"蔓延",rc:"蔓",opts:["漫","蔓","慢","幔"]},
+  {wrong:"弥朴",wi:1,correct:"弥补",rc:"补",opts:["朴","补","铺","哺"]},
+  {wrong:"旁若无仁",wi:3,correct:"旁若无人",rc:"人",opts:["仁","人","忍","认"]},
+  {wrong:"犹豫不停",wi:3,correct:"犹豫不定",rc:"定",opts:["停","定","订","顶"]},
+  {wrong:"宽扩",wi:1,correct:"宽阔",rc:"阔",opts:["扩","阔","廓","括"]},
+  {wrong:"渺消",wi:1,correct:"渺小",rc:"小",opts:["消","小","晓","肖"]},
+  {wrong:"皱文",wi:1,correct:"皱纹",rc:"纹",opts:["文","纹","蚊","闻"]},
+  {wrong:"犀力",wi:1,correct:"犀利",rc:"利",opts:["力","利","历","立"]},
+  {wrong:"真执",wi:1,correct:"真挚",rc:"挚",opts:["执","挚","质","至"]},
+  {wrong:"针炙",wi:1,correct:"针灸",rc:"灸",opts:["炙","灸","炎","灼"]},
+  {wrong:"踌著",wi:1,correct:"踌躇",rc:"躇",opts:["著","躇","诸","储"]},
+  {wrong:"点坠",wi:1,correct:"点缀",rc:"缀",opts:["坠","缀","赘","掇"]},
+  {wrong:"饥肠碌碌",wi:2,correct:"饥肠辘辘",rc:"辘",opts:["碌","辘","录","鹿"]},
+  {wrong:"迷或",wi:1,correct:"迷惑",rc:"惑",opts:["或","惑","获","祸"]},
+  {wrong:"深遂",wi:1,correct:"深邃",rc:"邃",opts:["遂","邃","隧","穗"]},
+  {wrong:"和霭",wi:1,correct:"和蔼",rc:"蔼",opts:["霭","蔼","谒","碍"]},
+  {wrong:"秘决",wi:1,correct:"秘诀",rc:"诀",opts:["决","诀","绝","缺"]},
+  {wrong:"擦试",wi:1,correct:"擦拭",rc:"拭",opts:["试","拭","式","饰"]},
+  {wrong:"愚春",wi:1,correct:"愚蠢",rc:"蠢",opts:["春","蠢","椿","淳"]},
+  {wrong:"寻密",wi:1,correct:"寻觅",rc:"觅",opts:["密","觅","蜜","秘"]},
+  {wrong:"柔嫩",wi:1,correct:"柔软",rc:"软",opts:["嫩","软","暖","懦"]},
+  {wrong:"临危不具",wi:3,correct:"临危不惧",rc:"惧",opts:["具","惧","据","剧"]},
+  {wrong:"小心翼益",wi:3,correct:"小心翼翼",rc:"翼",opts:["益","翼","溢","谊"]},
+  {wrong:"蜷索",wi:1,correct:"蜷缩",rc:"缩",opts:["索","缩","琐","锁"]},
+  {wrong:"嫉度",wi:1,correct:"嫉妒",rc:"妒",opts:["度","妒","渡","镀"]},
+  {wrong:"狡滑",wi:1,correct:"狡猾",rc:"猾",opts:["滑","猾","划","话"]},
+  {wrong:"祈导",wi:1,correct:"祈祷",rc:"祷",opts:["导","祷","捣","蹈"]},
+  {wrong:"反搏",wi:1,correct:"反驳",rc:"驳",opts:["搏","驳","博","薄"]},
+  {wrong:"原形必露",wi:2,correct:"原形毕露",rc:"毕",opts:["必","毕","闭","壁"]},
+  {wrong:"爱不是手",wi:2,correct:"爱不释手",rc:"释",opts:["是","释","适","拾"]},
+  {wrong:"唉声探气",wi:2,correct:"唉声叹气",rc:"叹",opts:["探","叹","碳","炭"]},
+  {wrong:"安然无样",wi:3,correct:"安然无恙",rc:"恙",opts:["样","恙","养","痒"]},
+  {wrong:"愧久",wi:1,correct:"愧疚",rc:"疚",opts:["久","疚","灸","咎"]},
+  {wrong:"支称",wi:1,correct:"支撑",rc:"撑",opts:["称","撑","趁","衬"]},
+  {wrong:"笨茁",wi:1,correct:"笨拙",rc:"拙",opts:["茁","拙","绌","黜"]},
+  {wrong:"鄙示",wi:1,correct:"鄙视",rc:"视",opts:["示","视","是","识"]},
+  {wrong:"倾邪",wi:1,correct:"倾斜",rc:"斜",opts:["邪","斜","谢","卸"]},
+  {wrong:"排尺",wi:1,correct:"排斥",rc:"斥",opts:["尺","斥","赤","叱"]}
+];
+
+var WL = Object.keys(WD);
+
+// ── 工具函数 ──────────────────────────────────────────────
+function shuffle(a) {
+  var b = a.slice();
+  for (var i = b.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = b[i]; b[i] = b[j]; b[j] = t;
+  }
+  return b;
+}
+function rndWords(n) { return shuffle(WL).slice(0, n); }
+function rndItems(a, n) { return shuffle(a).slice(0, n); }
+function $(id) { return document.getElementById(id); }
+
+// ── 玩家数据 ──────────────────────────────────────────────
+var PLAYER = { name: '', totalQ: 0, totalOk: 0 };
+
+function doLogin() {
+  var n = $('name-inp').value.trim();
+  if (!n) { $('name-inp').style.borderColor = '#f44336'; return; }
+  PLAYER.name = n;
+  $('login-screen').style.display = 'none';
+  $('top-sub').textContent = '共 ' + WL.length + ' 个词语 · 选择模式开始练习！';
+  showMenu();
+}
+$('name-inp').addEventListener('keydown', function(e) { if (e.key === 'Enter') doLogin(); });
+
+function showMenu() {
+  var all = ['meaning-game','errorcorrect-game','matching-game','stroke-game','result-screen','wordlist-screen'];
+  all.forEach(function(s) { var el = $(s); if (el) el.style.display = 'none'; });
+  $('main-menu').style.display = 'flex';
+  $('player-name-show').textContent = '👤 ' + PLAYER.name;
+  updateStats();
+}
+
+function updateStats() {
+  var acc = PLAYER.totalQ > 0 ? Math.round(PLAYER.totalOk / PLAYER.totalQ * 100) + '%' : '—';
+  $('player-stats-show').textContent = '今日练习：' + PLAYER.totalQ + '题 | 正确率：' + acc;
+}
+
+// ── 屏幕切换 ──────────────────────────────────────────────
+var SCREENS = ['main-menu','meaning-game','errorcorrect-game','matching-game','stroke-game','result-screen','wordlist-screen'];
+
+function showScreen(id) {
+  SCREENS.forEach(function(s) {
+    var el = $(s); if (!el) return;
+    el.style.display = (s === id) ? (s === 'main-menu' ? 'flex' : 'block') : 'none';
+  });
+}
+
+function backToMenu() {
+  clearInterval(TI);
+  if (hwWriter) { try { hwWriter.cancelQuiz(); } catch(e) {} }
+  showMenu();
+}
+
+// ── 星星特效 ──────────────────────────────────────────────
+function showStars() {
+  var c = $('stars'), em = ['⭐','🌟','✨','💫','🎉'];
+  for (var i = 0; i < 6; i++) {
+    (function() {
+      var s = document.createElement('div'); s.className = 'star';
+      s.textContent = em[Math.floor(Math.random() * em.length)];
+      s.style.left = (15 + Math.random() * 70) + '%';
+      s.style.top  = (25 + Math.random() * 35) + '%';
+      s.style.animationDelay = (Math.random() * 0.3) + 's';
+      c.appendChild(s);
+      setTimeout(function() { s.remove(); }, 1300);
+    })();
+  }
+}
+
+// ── 计时器 ────────────────────────────────────────────────
+var TI = null;
+function startTimer(id, sec, cb) {
+  clearInterval(TI);
+  var r = sec, el = $(id);
+  el.textContent = '⏱ ' + r; el.classList.remove('warn');
+  TI = setInterval(function() {
+    r--; el.textContent = '⏱ ' + r;
+    if (r <= 5) el.classList.add('warn');
+    if (r <= 0) { clearInterval(TI); cb(); }
+  }, 1000);
+}
+
+// ── 结算 ──────────────────────────────────────────────────
+var CG = '', T0 = 0;
+
+function showResult(score, ok, ng, ww) {
+  clearInterval(TI);
+  var elapsed = Math.round((Date.now() - T0) / 1000);
+  var tot = ok + ng, acc = tot > 0 ? Math.round(ok / tot * 100) : 0;
+  PLAYER.totalQ += tot; PLAYER.totalOk += ok;
+  var em, ti, cm;
+  if      (acc >= 90) { em = '🏆'; ti = '太棒了！';   cm = '你真是词语小达人！继续保持，向满分冲刺！'; }
+  else if (acc >= 70) { em = '🎉'; ti = '表现不错！'; cm = '大部分词语掌握得很好，再多练练错题就完美了！'; }
+  else if (acc >= 50) { em = '💪'; ti = '继续加油！'; cm = '还有一些词语需要巩固，多练几次一定能提高！'; }
+  else                { em = '📖'; ti = '需要多练习'; cm = '别灰心！多看看词库，再来挑战一次吧！'; }
+  $('r-emoji').textContent = em; $('r-title').textContent = ti;
+  $('r-score').textContent = score + '分';
+  var totalAcc = PLAYER.totalQ > 0 ? Math.round(PLAYER.totalOk / PLAYER.totalQ * 100) + '%' : '—';
+  $('r-player').innerHTML =
+    '<strong>' + PLAYER.name + '</strong> 同学，本次正确率：<strong>' + acc + '%</strong>（' + ok + '/' + tot + '）<br>' +
+    '累计练习：<strong>' + PLAYER.totalQ + '</strong> 题，总正确率：<strong>' + totalAcc + '</strong>';
+  $('r-ok').textContent  = ok;
+  $('r-ng').textContent  = ng;
+  $('r-acc').textContent = acc + '%';
+  $('r-time').textContent = elapsed + 's';
+  $('r-cmt').textContent  = cm;
+  if (ww && ww.length > 0) {
+    $('r-wlist').style.display = 'block';
+    var b = $('r-wbody'); b.innerHTML = '';
+    ww.forEach(function(w) {
+      var d = document.createElement('div'); d.className = 'witem';
+      d.innerHTML = '<span>' + w.word + '</span><span style="color:#aaa">' + (w.note || '') + '</span>';
+      b.appendChild(d);
+    });
+  } else { $('r-wlist').style.display = 'none'; }
+  showScreen('result-screen');
+  updateStats();
+}
+
+function retryGame() { startGame(CG); }
+
+// ── 词库浏览 ──────────────────────────────────────────────
+function showWordList() {
+  showScreen('wordlist-screen');
+  $('wl-cnt').textContent = WL.length;
+  renderWL(WL);
+}
+function renderWL(words) {
+  var g = $('wl-grid'); g.innerHTML = '';
+  words.forEach(function(w) {
+    var c = document.createElement('div'); c.className = 'wchip'; c.textContent = w;
+    c.onclick = function() { showDetail(w); }; g.appendChild(c);
+  });
+}
+function filterWL() {
+  var q = $('wl-srch').value.trim();
+  renderWL(q ? WL.filter(function(w) { return w.indexOf(q) !== -1; }) : WL);
+}
+function showDetail(w) {
+  var d = WD[w]; if (!d) return;
+  $('m-word').textContent = w; $('m-py').textContent = d.py;
+  $('m-mean').textContent = d.def; $('m-exam').innerHTML = d.ex;
+  $('word-modal').classList.add('show');
+}
+function closeModal() { $('word-modal').classList.remove('show'); }
+function modalBg(e) { if (e.target === $('word-modal')) closeModal(); }
+
+// ── 游戏入口 ──────────────────────────────────────────────
+function startGame(type) {
+  CG = type; clearInterval(TI); T0 = Date.now();
+  if      (type === 'meaning')      startMeaning();
+  else if (type === 'errorcorrect') startEc();
+  else if (type === 'matching')     startMatching();
+}
+
+// ── 1. 词义选择 ───────────────────────────────────────────
+var GS_M = {};
+var MG_CW = '';
+
+function startMeaning() {
+  GS_M = { words: rndWords(10), current: 0, score: 0, ok: 0, ng: 0, ww: [], done: false };
+  showScreen('meaning-game');
+  loadMeaning();
+}
+
+function loadMeaning() {
+  var w = GS_M.words[GS_M.current]; MG_CW = w; GS_M.done = false;
+  $('mg-score').textContent = GS_M.score;
+  $('mg-prog').textContent  = GS_M.current + '/' + GS_M.words.length;
+  $('mg-bar').style.width   = (GS_M.current / GS_M.words.length * 100) + '%';
+  $('mg-fb').className = 'fb'; $('mg-next').style.display = 'none';
+  $('mg-def').textContent = WD[w].def;
+  var opts = shuffle([w].concat(shuffle(WL.filter(function(x) { return x !== w; })).slice(0, 3)));
+  var c = $('mg-opts'); c.innerHTML = '';
+  opts.forEach(function(o) {
+    var b = document.createElement('button'); b.className = 'obtn'; b.textContent = o;
+    b.onclick = function() { checkMeaning(b, o); }; c.appendChild(b);
+  });
+  startTimer('mg-tmr', 20, function() {
+    if (!GS_M.done) { GS_M.done = true; GS_M.ng++; GS_M.ww.push({ word: MG_CW, note: '超时' }); showMgFb(false); }
+  });
+}
+
+function checkMeaning(btn, sel) {
+  if (GS_M.done) return; GS_M.done = true; clearInterval(TI);
+  var ok = sel === MG_CW;
+  document.querySelectorAll('#mg-opts .obtn').forEach(function(b) {
+    b.disabled = true; if (b.textContent === MG_CW) b.classList.add('ok');
+  });
+  if (ok) { btn.classList.add('ok'); GS_M.score += 10; GS_M.ok++; showStars(); }
+  else    { btn.classList.add('ng'); GS_M.ng++; GS_M.ww.push({ word: MG_CW, note: '选错了' }); }
+  showMgFb(ok);
+}
+
+function showMgFb(ok) {
+  var fb = $('mg-fb'); fb.className = 'fb ' + (ok ? 'ok' : 'ng');
+  fb.textContent = ok ? '✅ 正确！释义对应的词语是"' + MG_CW + '"！' : '❌ 正确答案是"' + MG_CW + '"，记住它的意思哦！';
+  $('mg-score').textContent = GS_M.score;
+  if (GS_M.current >= GS_M.words.length - 1) {
+    setTimeout(function() { showResult(GS_M.score, GS_M.ok, GS_M.ng, GS_M.ww); }, 1300);
+  } else { $('mg-next').style.display = 'inline-block'; }
+}
+
+function nextMeaning() { GS_M.current++; loadMeaning(); }
+
+// ── 2. 找错别字 ───────────────────────────────────────────
+var GS_E = {};
+var EC_IT = null;
+
+function startEc() {
+  GS_E = { items: rndItems(EC, 10), current: 0, score: 0, ok: 0, ng: 0, ww: [], done: false };
+  showScreen('errorcorrect-game');
+  loadEc();
+}
+
+function loadEc() {
+  var it = GS_E.items[GS_E.current]; EC_IT = it; GS_E.done = false;
+  $('ec-score').textContent = GS_E.score;
+  $('ec-prog').textContent  = GS_E.current + '/' + GS_E.items.length;
+  $('ec-bar').style.width   = (GS_E.current / GS_E.items.length * 100) + '%';
+  $('ec-fb').className = 'fb'; $('ec-next').style.display = 'none';
+  var html = it.wrong.split('').map(function(ch, i) {
+    return i === it.wi ? '<span class="errc">' + ch + '</span>' : ch;
+  }).join('');
+  $('ec-word').innerHTML = html;
+  var opts = shuffle(it.opts.filter(function(o, i, a) { return a.indexOf(o) === i; }));
+  var c = $('ec-opts'); c.innerHTML = '';
+  opts.forEach(function(o) {
+    var b = document.createElement('button'); b.className = 'obtn'; b.textContent = o;
+    b.onclick = function() { checkEc(b, o); }; c.appendChild(b);
+  });
+  startTimer('ec-tmr', 20, function() {
+    if (!GS_E.done) { GS_E.done = true; GS_E.ng++; GS_E.ww.push({ word: it.correct, note: '超时' }); showEcFb(false); }
+  });
+}
+
+function checkEc(btn, sel) {
+  if (GS_E.done) return; GS_E.done = true; clearInterval(TI);
+  var ok = sel === EC_IT.rc;
+  document.querySelectorAll('#ec-opts .obtn').forEach(function(b) {
+    b.disabled = true; if (b.textContent === EC_IT.rc) b.classList.add('ok');
+  });
+  if (ok) { btn.classList.add('ok'); GS_E.score += 10; GS_E.ok++; showStars(); }
+  else    { btn.classList.add('ng'); GS_E.ng++; GS_E.ww.push({ word: EC_IT.correct, note: '"' + EC_IT.wrong + '"→"' + EC_IT.correct + '"' }); }
+  showEcFb(ok);
+}
+
+function showEcFb(ok) {
+  var fb = $('ec-fb'); fb.className = 'fb ' + (ok ? 'ok' : 'ng');
+  fb.textContent = ok
+    ? '✅ 找对了！正确写法是"' + EC_IT.correct + '"！'
+    : '❌ 正确写法是"' + EC_IT.correct + '"，注意"' + EC_IT.wrong[EC_IT.wi] + '"应写作"' + EC_IT.rc + '"！';
+  $('ec-score').textContent = GS_E.score;
+  if (GS_E.current >= GS_E.items.length - 1) {
+    setTimeout(function() { showResult(GS_E.score, GS_E.ok, GS_E.ng, GS_E.ww); }, 1500);
+  } else { $('ec-next').style.display = 'inline-block'; }
+}
+
+function nextEc() { GS_E.current++; loadEc(); }
+
+// ── 3. 连连看 ─────────────────────────────────────────────
+var GS_MM = {};
+var MM_L = null, MM_R = null;
+
+function startMatching() {
+  var words = rndWords(8);
+  var pairs = words.map(function(w) {
+    var m = Math.ceil(w.length / 2);
+    return { full: w, l: w.slice(0, m), r: w.slice(m) };
+  });
+  GS_MM = { pairs: pairs, matched: 0, score: 0, ww: [], total: pairs.length };
+  MM_L = null; MM_R = null;
+  showScreen('matching-game');
+  renderMatching();
+  startTimer('mm-tmr', 60, function() {
+    showResult(GS_MM.score, GS_MM.matched, GS_MM.total - GS_MM.matched, GS_MM.ww);
+  });
+}
+
+function renderMatching() {
+  var lp = shuffle(GS_MM.pairs.slice()), rp = shuffle(GS_MM.pairs.slice());
+  var le = $('mm-left'), re = $('mm-right');
+  le.innerHTML = ''; re.innerHTML = '';
+  lp.forEach(function(p) {
+    var d = document.createElement('div'); d.className = 'mitem'; d.id = 'ml-' + p.full; d.textContent = p.l;
+    d.onclick = function() { pickML(p.full); }; le.appendChild(d);
+  });
+  rp.forEach(function(p) {
+    var d = document.createElement('div'); d.className = 'mitem'; d.id = 'mr-' + p.full; d.textContent = p.r;
+    d.onclick = function() { pickMR(p.full); }; re.appendChild(d);
+  });
+  $('mm-remain').textContent = GS_MM.total;
+  $('mm-score').textContent  = 0;
+  $('mm-bar').style.width    = '0%';
+}
+
+function pickML(fw) {
+  var el = $('ml-' + fw); if (!el || el.classList.contains('mat')) return;
+  document.querySelectorAll('#mm-left .mitem.sel').forEach(function(e) { e.classList.remove('sel'); });
+  el.classList.add('sel'); MM_L = fw; if (MM_R) doMatch();
+}
+function pickMR(fw) {
+  var el = $('mr-' + fw); if (!el || el.classList.contains('mat')) return;
+  document.querySelectorAll('#mm-right .mitem.sel').forEach(function(e) { e.classList.remove('sel'); });
+  el.classList.add('sel'); MM_R = fw; if (MM_L) doMatch();
+}
+
+function doMatch() {
+  var le = $('ml-' + MM_L), re = $('mr-' + MM_R), fb = $('mm-fb');
+  if (MM_L === MM_R) {
+    le.classList.remove('sel'); re.classList.remove('sel');
+    le.classList.add('mat');    re.classList.add('mat');
+    GS_MM.matched++; GS_MM.score += 10;
+    $('mm-score').textContent  = GS_MM.score;
+    $('mm-remain').textContent = GS_MM.total - GS_MM.matched;
+    $('mm-bar').style.width    = (GS_MM.matched / GS_MM.total * 100) + '%';
+    showStars();
+    fb.className = 'fb ok'; fb.textContent = '✅ 配对成功："' + MM_L + '"！';
+    setTimeout(function() { fb.className = 'fb'; }, 900);
+    if (GS_MM.matched === GS_MM.total) {
+      clearInterval(TI);
+      setTimeout(function() { showResult(GS_MM.score, GS_MM.matched, 0, []); }, 900);
+    }
+  } else {
+    le.classList.add('bad'); re.classList.add('bad');
+    setTimeout(function() { le.classList.remove('bad','sel'); re.classList.remove('bad','sel'); }, 500);
+    fb.className = 'fb ng'; fb.textContent = '❌ 不匹配，再试试！';
+    setTimeout(function() { fb.className = 'fb'; }, 900);
+  }
+  MM_L = null; MM_R = null;
+}
+
+// ── 4. 田字格笔顺练习 ────────────────────────────────────
+var hwWriter = null;
+var SK = {
+  words: [], wordIdx: 0, charIdx: 0, chars: [],
+  doneChars: 0, totalChars: 0, mode: 'demo', wordDone: []
+};
+
+function startStrokeGame() {
+  var twoChar = WL.filter(function(w) { return w.length === 2; });
+  var selected = shuffle(twoChar).slice(0, 12);
+  SK.words      = selected;
+  SK.wordIdx    = 0; SK.charIdx = 0; SK.doneChars = 0;
+  SK.totalChars = selected.reduce(function(s, w) { return s + w.length; }, 0);
+  SK.wordDone   = selected.map(function() { return false; });
+  SK.mode       = 'demo';
+  showScreen('stroke-game');
+  $('sk-total').textContent = SK.totalChars;
+  $('sk-done').textContent  = 0;
+  $('sk-bar').style.width   = '0%';
+  $('tab-demo').className = 'mode-tab active';
+  $('tab-quiz').className = 'mode-tab';
+  renderSKWordList();
+  selectStrokeWord(0);
+}
+
+function renderSKWordList() {
+  var c = $('sk-word-list'); c.innerHTML = '';
+  SK.words.forEach(function(w, i) {
+    var d = document.createElement('div');
+    d.className = 'swl-item' + (i === SK.wordIdx ? ' active' : '') + (SK.wordDone[i] ? ' done' : '');
+    d.textContent = w + (SK.wordDone[i] ? ' ✓' : '');
+    d.onclick = function() { selectStrokeWord(i); };
+    c.appendChild(d);
+  });
+}
+
+function selectStrokeWord(idx) {
+  SK.wordIdx = idx; SK.charIdx = 0;
+  var w = SK.words[idx]; SK.chars = w.split('');
+  $('sk-word-big').textContent = w;
+  $('sk-py').textContent  = WD[w] ? WD[w].py  : '';
+  $('sk-def').textContent = WD[w] ? WD[w].def : '';
+  renderSKCharNav();
+  renderSKWordList();
+  loadStrokeChar();
+}
+
+function renderSKCharNav() {
+  var c = $('sk-chars-nav'); c.innerHTML = '';
+  SK.chars.forEach(function(ch, i) {
+    var d = document.createElement('div');
+    d.className = 'char-nav-btn' + (i === SK.charIdx ? ' active' : '');
+    d.textContent = ch;
+    d.onclick = function() { SK.charIdx = i; renderSKCharNav(); loadStrokeChar(); };
+    c.appendChild(d);
+  });
+}
+
+function loadStrokeChar() {
+  var ch = SK.chars[SK.charIdx];
+  $('sk-next-char').style.display = 'none';
+  $('sk-next-word').style.display = 'none';
+  $('sk-status').className = 'stroke-status';
+  $('sk-status').textContent = '正在加载"' + ch + '"…';
+  $('sk-stroke-dots').innerHTML = '';
+
+  if (hwWriter) { try { hwWriter.cancelQuiz(); } catch(e) {} hwWriter = null; }
+  $('hanzi-writer-target').innerHTML = '';
+
+  var size = window.innerWidth <= 480 ? 180 : 220;
+
+  try {
+    hwWriter = HanziWriter.create('hanzi-writer-target', ch, {
+      width: size, height: size, padding: 18,
+      strokeColor: '#333',
+      radicalColor: '#667eea',
+      highlightColor: '#ffc107',
+      drawingColor: '#2e7d32',
+      drawingWidth: 4,
+      showOutline: true,
+      outlineColor: '#e0e0e0',
+      strokeAnimationSpeed: 0.8,
+      delayBetweenStrokes: 200,
+      onLoadCharDataSuccess: function() {
+        $('sk-status').textContent = '点击"演示笔顺"观看，或点击"开始跟写"练习';
+        if (SK.mode === 'demo') { animateChar(); }
+        else { startQuizMode(); }
+      },
+      onLoadCharDataError: function() {
+        $('sk-status').textContent = '⚠️ 该字暂无笔顺数据，请点击"跳过"选择其他字';
+      }
+    });
+  } catch(e) {
+    $('sk-status').textContent = '⚠️ 加载失败，请检查网络连接后重试';
+  }
+}
+
+function switchMode(m) {
+  SK.mode = m;
+  $('tab-demo').className = 'mode-tab' + (m === 'demo' ? ' active' : '');
+  $('tab-quiz').className = 'mode-tab' + (m === 'quiz' ? ' active' : '');
+}
+
+function animateChar() {
+  if (!hwWriter) return;
+  $('sk-status').textContent = '▶ 正在演示笔顺…';
+  hwWriter.animateCharacter({
+    onComplete: function() {
+      $('sk-status').textContent = '✅ 演示完成！点击"开始跟写"来练习';
+    }
+  });
+}
+
+function startQuizMode() {
+  if (!hwWriter) return;
+  SK.mode = 'quiz';
+  $('tab-demo').className = 'mode-tab';
+  $('tab-quiz').className = 'mode-tab active';
+  $('sk-stroke-dots').innerHTML = '';
+  $('sk-status').textContent = '✍️ 请按笔顺在田字格中书写"' + SK.chars[SK.charIdx] + '"';
+  var strokeIdx = 0;
+  hwWriter.quiz({
+    showOutline: true,
+    showHintAfterMisses: 2,
+    highlightOnComplete: true,
+    onMistake: function(strokeData) {
+      $('sk-status').className = 'stroke-status ng';
+      $('sk-status').textContent = '❌ 笔顺有误，再试试！（已错 ' + strokeData.totalMistakes + ' 次）';
+    },
+    onCorrectStroke: function(strokeData) {
+      $('sk-status').className = 'stroke-status ok';
+      $('sk-status').textContent = '✅ 笔画正确！继续…（还剩 ' + strokeData.strokesRemaining + ' 画）';
+      // 更新进度点
+      var dot = document.createElement('div');
+      dot.className = 'sp-dot done';
+      $('sk-stroke-dots').appendChild(dot);
+      strokeIdx++;
+    },
+    onComplete: function(summaryData) {
+      $('sk-status').className = 'stroke-status ok';
+      var msg = '🎉 "' + SK.chars[SK.charIdx] + '" 书写完成！';
+      msg += summaryData.totalMistakes === 0 ? ' 零错误，太棒了！' : ' 共错了 ' + summaryData.totalMistakes + ' 次';
+      $('sk-status').textContent = msg;
+      showStars();
+      SK.doneChars++;
+      $('sk-done').textContent = SK.doneChars;
+      $('sk-bar').style.width  = (SK.doneChars / SK.totalChars * 100) + '%';
+      // 标记字导航完成
+      var navBtns = $('sk-chars-nav').querySelectorAll('.char-nav-btn');
+      if (navBtns[SK.charIdx]) navBtns[SK.charIdx].classList.add('done');
+      // 判断下一步
+      if (SK.charIdx < SK.chars.length - 1) {
+        $('sk-next-char').style.display = 'inline-block';
+      } else {
+        SK.wordDone[SK.wordIdx] = true;
+        renderSKWordList();
+        if (SK.wordIdx < SK.words.length - 1) {
+          $('sk-next-word').style.display = 'inline-block';
+        } else {
+          $('sk-status').textContent += ' 🏆 所有词语练习完成！';
+        }
+      }
+    }
+  });
+}
+
+function retryChar() {
+  if (!hwWriter) return;
+  try { hwWriter.cancelQuiz(); } catch(e) {}
+  hwWriter.hideCharacter();
+  $('sk-stroke-dots').innerHTML = '';
+  $('sk-status').className = 'stroke-status';
+  $('sk-status').textContent = '已重置，点击"演示笔顺"或"开始跟写"';
+  $('sk-next-char').style.display = 'none';
+  $('sk-next-word').style.display = 'none';
+}
+
+function skipChar() {
+  if (SK.charIdx < SK.chars.length - 1) {
+    SK.charIdx++; renderSKCharNav(); loadStrokeChar();
+  } else { nextStrokeWord(); }
+}
+
+function nextStrokeChar() {
+  SK.charIdx++;
+  renderSKCharNav();
+  loadStrokeChar();
+  $('sk-next-char').style.display = 'none';
+}
+
+function nextStrokeWord() {
+  if (SK.wordIdx >= SK.words.length - 1) return;
+  SK.wordIdx++; SK.charIdx = 0;
+  var w = SK.words[SK.wordIdx]; SK.chars = w.split('');
+  $('sk-word-big').textContent = w;
+  $('sk-py').textContent  = WD[w] ? WD[w].py  : '';
+  $('sk-def').textContent = WD[w] ? WD[w].def : '';
+  renderSKCharNav();
+  renderSKWordList();
+  loadStrokeChar();
+  $('sk-next-word').style.display = 'none';
+}
+</script>
+</body>
+</html>
